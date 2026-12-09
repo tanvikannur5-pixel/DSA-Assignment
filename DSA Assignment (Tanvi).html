@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSA Animation Visualizer</title>
+<style>
+:root{--bg:#100d20;--panel:#1d1834;--panel2:#282044;--purple:#9b7bff;--pink:#ed79c8;--text:#f7f4ff;--muted:#bcb4d6;--green:#63e6be;--red:#ff7b91}
+*{box-sizing:border-box}body{margin:0;font-family:Arial, sans-serif;background:radial-gradient(circle at top right,#302052 0,#100d20 48%);color:var(--text);min-height:100vh}
+header{padding:25px 5%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff18;gap:15px;flex-wrap:wrap}
+.brand{font-size:22px;font-weight:800}.brand span{color:var(--purple)}header small{color:var(--muted)}
+main{max-width:1200px;margin:auto;padding:30px 5% 60px}.hero{padding:28px 0 25px}.eyebrow{color:var(--pink);font-weight:bold;letter-spacing:2px;font-size:12px}.hero h1{font-size:clamp(30px,5vw,48px);margin:10px 0}.hero p{color:var(--muted);max-width:680px;line-height:1.6}
+nav{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0 28px}.navbtn,.btn{border:0;border-radius:11px;padding:11px 15px;background:var(--panel2);color:var(--text);cursor:pointer;font-weight:700;transition:.2s}.navbtn:hover,.btn:hover{transform:translateY(-2px);background:#493875}.navbtn.active,.btn.primary{background:linear-gradient(135deg,#8c6bff,#c17be9);color:white}
+.page{display:none}.page.active{display:block;animation:fade .3s}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.topic{background:linear-gradient(145deg,#282044,#1b1730);border:1px solid #ffffff12;border-radius:18px;padding:22px;cursor:pointer;min-height:150px;transition:.2s}.topic:hover{border-color:var(--purple);transform:translateY(-4px)}.topic .emoji{font-size:30px}.topic h3{margin:12px 0 7px}.topic p{color:var(--muted);font-size:14px;line-height:1.5;margin:0}
+.panel{background:#1d1834eF;border:1px solid #ffffff18;border-radius:18px;padding:22px;margin-top:15px;box-shadow:0 12px 35px #0002}.panel h2{margin-top:0}.muted{color:var(--muted);font-size:14px}.controls{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:14px 0}.controls input{width:105px}.field{background:#100d20;color:white;border:1px solid #594b7c;border-radius:9px;padding:10px;outline:none}.field:focus{border-color:var(--purple)}.visual{min-height:120px;background:#120f23;border:1px dashed #65558a;border-radius:14px;padding:18px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:15px}
+.cell,.node{min-width:55px;min-height:55px;padding:10px;border-radius:10px;background:#34285a;border:1px solid #9b7bff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;animation:pop .2s}.cell small,.node small{font-size:10px;color:#cfc5f2;margin-top:4px}@keyframes pop{from{transform:scale(.8);opacity:.4}to{transform:scale(1);opacity:1}}
+.arrow{color:var(--pink);font-size:23px}.status{margin-top:12px;color:var(--green);min-height:20px;font-size:14px}.stats{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:13px}.trace{background:#100d20;border-radius:12px;padding:13px;max-height:170px;overflow:auto;font-family:Consolas,monospace;font-size:13px;line-height:1.7;color:#d8d0f5}.rods{display:flex;justify-content:space-around;align-items:end;gap:12px;min-height:230px;padding:20px 8px;background:#120f23;border-radius:14px}.rod{width:30%;height:200px;border-bottom:7px solid #8b7aa9;position:relative;display:flex;flex-direction:column-reverse;align-items:center;padding-bottom:7px;gap:4px}.rod:before{content:"";position:absolute;bottom:0;height:175px;width:7px;background:#8b7aa9;border-radius:5px}.disk{height:17px;border-radius:8px;z-index:1;border:1px solid #ffffff70}.rod label{position:absolute;bottom:-28px;color:var(--muted);font-size:13px}.returnline{width:100%;text-align:center;color:var(--pink);font-weight:bold;margin-top:5px}.avl-node{min-width:68px;min-height:66px;padding:8px;border-radius:13px;background:linear-gradient(145deg,#382b61,#241b40);border:2px solid var(--purple);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 5px 14px #0003}.avl-node strong{font-size:17px}.avl-node small{font-size:11px;color:#d8cafa}.avl-legend{width:100%;text-align:center;color:var(--muted);font-size:13px;margin-top:8px}.footer{text-align:center;color:#82799e;font-size:12px;margin-top:45px}
+@media(max-width:600px){header{padding:18px 5%}.panel{padding:16px}.navbtn{font-size:12px;padding:9px}.rods{padding:15px 2px}.disk{height:14px}}
+</style>
+</head>
+<body>
+<header><div class="brand">DSA <span>Visualizer</span></div><small>Learn data structures through animation</small></header>
+<main>
+<section class="hero"><div class="eyebrow">INTERACTIVE LEARNING LAB</div><h1>See how <span style="color:var(--purple)">DSA works.</span></h1><p>Explore data structures step by step. Choose a topic, set your own size, and perform operations to watch how each structure changes.</p></section>
+<nav id="navigation">
+<button class="navbtn active" data-page="home">Home</button><button class="navbtn" data-page="stack">Stack</button><button class="navbtn" data-page="linear">Linear Queue</button><button class="navbtn" data-page="circular">Circular Queue</button><button class="navbtn" data-page="singly">Singly Linked List</button><button class="navbtn" data-page="cll">Circular Linked List</button><button class="navbtn" data-page="hanoi">Tower of Hanoi</button><button class="navbtn" data-page="sparse">Sparse Matrix</button><button class="navbtn" data-page="btree">Binary Tree</button><button class="navbtn" data-page="bst">BST</button><button class="navbtn" data-page="avl">AVL Tree</button><button class="navbtn" data-page="traversals">Tree Traversals</button>
+</nav>
+<section id="home" class="page active"><div class="cards">
+<div class="topic" data-go="stack"><div class="emoji">📚</div><h3>Stack</h3><p>Push, pop, peek and display using LIFO.</p></div>
+<div class="topic" data-go="linear"><div class="emoji">➡️</div><h3>Linear Queue</h3><p>Enqueue and dequeue using FIFO.</p></div>
+<div class="topic" data-go="circular"><div class="emoji">🔄</div><h3>Circular Queue</h3><p>See how the queue reuses positions.</p></div>
+<div class="topic" data-go="singly"><div class="emoji">🔗</div><h3>Singly Linked List</h3><p>Insert, delete and search linked nodes.</p></div>
+<div class="topic" data-go="cll"><div class="emoji">⭕</div><h3>Circular Linked List</h3><p>Last node links back to the first node.</p></div>
+<div class="topic" data-go="hanoi"><div class="emoji">🗼</div><h3>Tower of Hanoi</h3><p>Animate disk movements with a move trace.</p></div>
+<div class="topic" data-go="sparse"><div class="emoji">▦</div><h3>Sparse Matrix</h3><p>Convert a matrix into compact triplet form.</p></div>
+<div class="topic" data-go="btree"><div class="emoji">🌳</div><h3>Binary Tree</h3><p>Create a binary tree and explore its nodes.</p></div>
+<div class="topic" data-go="bst"><div class="emoji">🔎</div><h3>Binary Search Tree</h3><p>Insert, search and delete values in a BST.</p></div>
+<div class="topic" data-go="avl"><div class="emoji">⚖️</div><h3>AVL Tree</h3><p>Watch a self-balancing search tree.</p></div>
+<div class="topic" data-go="traversals"><div class="emoji">🧭</div><h3>Tree Traversals</h3><p>Explore preorder, inorder and postorder.</p></div>
+</div></section>
+
+<section id="stack" class="page"><div class="panel"><h2>📚 Stack Visualizer</h2><p class="muted">Stack follows LIFO — Last In, First Out.</p><div class="controls"><label>Maximum size</label><input class="field" id="stackSize" type="number" min="1" placeholder="Enter size"><button class="btn primary" onclick="setStack()">Set Size</button></div><div class="controls"><input class="field" id="stackVal" placeholder="Value"><button class="btn" onclick="pushStack()">Push</button><button class="btn" onclick="popStack()">Pop</button><button class="btn" onclick="peekStack()">Peek</button><button class="btn" onclick="resetStack()">Reset</button></div><div class="stats" id="stackStats">Set a size to begin.</div><div class="visual" id="stackView">Stack is empty</div><div class="status" id="stackMsg"></div></div></section>
+
+<section id="linear" class="page"><div class="panel"><h2>➡️ Linear Queue Visualizer</h2><p class="muted">Queue follows FIFO — First In, First Out.</p><div class="controls"><label>Maximum size</label><input class="field" id="linearSize" type="number" min="1" placeholder="Enter size"><button class="btn primary" onclick="setLinear()">Set Size</button></div><div class="controls"><input class="field" id="linearVal" placeholder="Value"><button class="btn" onclick="enLinear()">Enqueue</button><button class="btn" onclick="deLinear()">Dequeue</button><button class="btn" onclick="resetLinear()">Reset</button></div><div class="stats" id="linearStats">Set a size to begin.</div><div class="visual" id="linearView">Queue is empty</div><div class="status" id="linearMsg"></div></div></section>
+
+<section id="circular" class="page"><div class="panel"><h2>🔄 Circular Queue Visualizer</h2><p class="muted">The rear wraps around to the beginning when space is available.</p><div class="controls"><label>Maximum size</label><input class="field" id="cqSize" type="number" min="1" placeholder="Enter size"><button class="btn primary" onclick="setCQ()">Set Size</button></div><div class="controls"><input class="field" id="cqVal" placeholder="Value"><button class="btn" onclick="enCQ()">Enqueue</button><button class="btn" onclick="deCQ()">Dequeue</button><button class="btn" onclick="resetCQ()">Reset</button></div><div class="stats" id="cqStats">Set a size to begin.</div><div class="visual" id="cqView">Queue is empty</div><div class="status" id="cqMsg"></div></div></section>
+
+<section id="singly" class="page"><div class="panel"><h2>🔗 Singly Linked List</h2><p class="muted">Each node stores data and a link to the next node. The last node points to NULL.</p><div class="controls"><label>Maximum nodes</label><input class="field" id="sSize" type="number" min="1" placeholder="Enter size"><button class="btn primary" onclick="setS()">Set Size</button></div><div class="controls"><input class="field" id="sVal" placeholder="Value"><button class="btn" onclick="sInsert(true)">Insert Beginning</button><button class="btn" onclick="sInsert(false)">Insert End</button><button class="btn" onclick="sDelete(true)">Delete Beginning</button><button class="btn" onclick="sDelete(false)">Delete End</button><button class="btn" onclick="sSearch()">Search</button><button class="btn" onclick="resetS()">Reset</button></div><div class="stats" id="sStats">Set a size to begin.</div><div class="visual" id="sView">List is empty</div><div class="status" id="sMsg"></div></div></section>
+
+<section id="cll" class="page"><div class="panel"><h2>⭕ Circular Linked List</h2><p class="muted">The last node points back to the first node, forming a circle.</p><div class="controls"><label>Maximum nodes</label><input class="field" id="cSize" type="number" min="1" placeholder="Enter size"><button class="btn primary" onclick="setC()">Set Size</button></div><div class="controls"><input class="field" id="cVal" placeholder="Value"><button class="btn" onclick="cInsert(true)">Insert Beginning</button><button class="btn" onclick="cInsert(false)">Insert End</button><button class="btn" onclick="cDelete(true)">Delete Beginning</button><button class="btn" onclick="cDelete(false)">Delete End</button><button class="btn" onclick="cSearch()">Search</button><button class="btn" onclick="resetC()">Reset</button></div><div class="stats" id="cStats">Set a size to begin.</div><div class="visual" id="cView">List is empty</div><div class="returnline" id="cReturn"></div><div class="status" id="cMsg"></div></div></section>
+
+<section id="hanoi" class="page"><div class="panel"><h2>🗼 Tower of Hanoi</h2><p class="muted">Move all disks from Rod A to Rod C. Only one disk can move at a time, and a larger disk cannot be placed on a smaller disk.</p><div class="controls"><label>Number of disks (1–8)</label><input class="field" id="hCount" type="number" min="1" max="8" placeholder="Enter disks"><button class="btn primary" onclick="startHanoi()">Start / Reset</button><button class="btn" onclick="playHanoi()">Play</button><button class="btn" onclick="pauseHanoi()">Pause</button><button class="btn" onclick="nextHanoi()">Next Move</button></div><div class="stats" id="hStats">Enter the number of disks and press Start.</div><div class="rods" id="hView"><div class="rod"><label>Rod A</label></div><div class="rod"><label>Rod B</label></div><div class="rod"><label>Rod C</label></div></div><h3>Move trace</h3><div class="trace" id="hTrace">Moves will appear here.</div><div class="status" id="hMsg"></div></div></section>
+
+<section id="sparse" class="page"><div class="panel"><h2>▦ Sparse Matrix Visualizer</h2><p class="muted">A sparse matrix contains mostly zero values. Triplet form stores only non-zero elements as row, column and value.</p>
+<div class="controls"><label>Rows</label><input class="field" id="spRows" type="number" min="1" max="10" placeholder="Rows"><label>Columns</label><input class="field" id="spCols" type="number" min="1" max="10" placeholder="Columns"><button class="btn primary" onclick="makeSparseGrid()">Create Matrix</button></div>
+<div id="spEntry" class="controls"></div><div class="controls"><button class="btn primary" onclick="convertSparse()">Convert to Triplet</button><button class="btn" onclick="clearSparse()">Clear</button></div>
+<h3>Matrix</h3><div class="visual" id="spMatrix">Enter rows and columns to begin.</div><h3>Triplet Representation</h3><div class="visual" id="spTriplet">Triplet values will appear here.</div><div class="status" id="spMsg"></div></div></section>
+
+<section id="btree" class="page"><div class="panel"><h2>🌳 Binary Tree Builder</h2><p class="muted">Enter values in level order, separated by commas. Use # for a missing child. Example: 1,2,3,4,#,5,6</p>
+<div class="controls"><input class="field" id="btInput" style="width:min(420px,100%)" placeholder="Example: 1,2,3,4,#,5,6"><button class="btn primary" onclick="buildBinaryTree()">Build Tree</button><button class="btn" onclick="clearBinaryTree()">Clear</button></div>
+<div class="visual" id="btView">Your binary tree will appear here.</div><div class="status" id="btMsg"></div></div></section>
+
+<section id="bst" class="page"><div class="panel"><h2>🔎 Binary Search Tree (BST)</h2><p class="muted">For every node, smaller values go to the left and larger values go to the right.</p>
+<div class="controls"><input class="field" id="bstVal" type="number" placeholder="Enter number"><button class="btn primary" onclick="bstInsert()">Insert</button><button class="btn" onclick="bstDelete()">Delete</button><button class="btn" onclick="bstSearch()">Search</button><button class="btn" onclick="clearBST()">Clear</button></div>
+<div class="visual" id="bstView">BST is empty.</div><div class="controls"><button class="btn" onclick="showBSTOrder('in')">Inorder</button><button class="btn" onclick="showBSTOrder('pre')">Preorder</button><button class="btn" onclick="showBSTOrder('post')">Postorder</button></div><div class="status" id="bstMsg"></div><div class="trace" id="bstTrace">Traversal output appears here.</div></div></section>
+
+<section id="avl" class="page"><div class="panel"><h2>⚖️ AVL Tree Visualizer</h2><p class="muted">An AVL tree is a self-balancing BST. It uses rotations to keep the height difference balanced.</p>
+<div class="controls"><input class="field" id="avlVal" type="number" placeholder="Enter number"><button class="btn primary" onclick="avlInsert()">Insert</button><button class="btn" onclick="clearAVL()">Clear</button></div>
+<div class="visual" id="avlView">AVL tree is empty.</div><div class="avl-legend">Each node displays its value and balance factor (BF). Valid AVL balance factors: −1, 0, +1.</div><div class="stats" id="avlStats">BF = height(left subtree) − height(right subtree)</div><div class="status" id="avlMsg"></div><div class="controls"><button class="btn" onclick="showAVLOrder('in')">Inorder</button><button class="btn" onclick="showAVLOrder('pre')">Preorder</button><button class="btn" onclick="showAVLOrder('post')">Postorder</button></div><div class="trace" id="avlTrace">Traversal output appears here.</div></div></section>
+
+<section id="traversals" class="page"><div class="panel"><h2>🧭 Tree Traversals</h2><p class="muted">Build a binary tree using level-order input, then choose a traversal to see the visiting order.</p>
+<div class="controls"><input class="field" id="travInput" style="width:min(420px,100%)" placeholder="Example: A,B,C,D,#,E,F"><button class="btn primary" onclick="buildTraversalTree()">Build Tree</button></div>
+<div class="visual" id="travView">Build a tree to start.</div><div class="controls"><button class="btn" onclick="runTraversal('pre')">Preorder (Root, Left, Right)</button><button class="btn" onclick="runTraversal('in')">Inorder (Left, Root, Right)</button><button class="btn" onclick="runTraversal('post')">Postorder (Left, Right, Root)</button><button class="btn" onclick="runTraversal('level')">Level Order</button></div><div class="status" id="travMsg"></div><div class="trace" id="travOutput">Traversal result will appear here.</div></div></section>
+
+<div class="footer">DSA Animation Visualizer · Learn • Practice • Understand</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===id));}
+document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+document.querySelectorAll('.topic').forEach(c=>c.addEventListener('click',()=>showPage(c.dataset.go)));
+function validSize(v){return Number.isInteger(v)&&v>0&&v<=100}
+function message(id,msg){$(id).textContent=msg}
+function drawCells(id,arr,front=-1,rear=-1){const el=$(id);el.innerHTML='';if(!arr.length){el.textContent='Queue is empty';return}arr.forEach((v,i)=>{let d=document.createElement('div');d.className='cell';d.innerHTML=`${v===null?'—':v}<small>${i===front?'FRONT ':''}${i===rear?'REAR':''}</small>`;el.appendChild(d)})}
+
+// STACK
+let st=[],stMax=0;
+function setStack(){let n=+$('stackSize').value;if(!validSize(n)){message('stackMsg','Enter a valid size (1–100).');return}stMax=n;st=[];renderStack();message('stackMsg','Stack size set to '+n+'.')}
+function renderStack(){$('stackStats').textContent=`Size: ${st.length} / ${stMax||'not set'} · TOP: ${st.length-1}`;$('stackView').innerHTML='';if(!st.length){$('stackView').textContent='Stack is empty';return}st.slice().reverse().forEach((v,i)=>{let d=document.createElement('div');d.className='cell';d.innerHTML=`${v}<small>${i===0?'TOP':''}</small>`;$('stackView').appendChild(d)})}
+function pushStack(){if(!stMax){message('stackMsg','Set the stack size first.');return}let v=$('stackVal').value.trim();if(!v){message('stackMsg','Enter a value.');return}if(st.length>=stMax){message('stackMsg','Stack Overflow!');return}st.push(v);renderStack();message('stackMsg',v+' pushed successfully.');$('stackVal').value=''}
+function popStack(){if(!stMax){message('stackMsg','Set the stack size first.');return}if(!st.length){message('stackMsg','Stack Underflow!');return}let v=st.pop();renderStack();message('stackMsg',v+' popped.')}
+function peekStack(){message('stackMsg',st.length?'TOP element is '+st[st.length-1]+'.':'Stack is empty.')}
+function resetStack(){st=[];renderStack();message('stackMsg','Stack reset.')}
+
+// LINEAR QUEUE
+let lq=[],lmax=0,lf=0,lr=-1;
+function setLinear(){let n=+$('linearSize').value;if(!validSize(n)){message('linearMsg','Enter a valid size (1–100).');return}lmax=n;lq=Array(n).fill(null);lf=0;lr=-1;renderLinear();message('linearMsg','Queue size set to '+n+'.')}
+function renderLinear(){drawCells('linearView',lq,lf<=lr?lf:-1,lr);$('linearStats').textContent=`Front: ${lf<=lr?lf:'—'} · Rear: ${lr} · Capacity: ${lmax||'—'}`}
+function enLinear(){if(!lmax){message('linearMsg','Set queue size first.');return}let v=$('linearVal').value.trim();if(!v){message('linearMsg','Enter a value.');return}if(lr===lmax-1){message('linearMsg','Queue Overflow! Linear queue has reached the last index.');return}lq[++lr]=v;renderLinear();message('linearMsg',v+' enqueued.');$('linearVal').value=''}
+function deLinear(){if(!lmax){message('linearMsg','Set queue size first.');return}if(lf>lr){message('linearMsg','Queue Underflow!');return}let v=lq[lf];lq[lf++]=null;renderLinear();message('linearMsg',v+' dequeued.')}
+function resetLinear(){if(!lmax)return;lq=Array(lmax).fill(null);lf=0;lr=-1;renderLinear();message('linearMsg','Queue reset.')}
+
+// CIRCULAR QUEUE
+let cq=[],cm=0,cf=-1,cr=-1;
+function setCQ(){let n=+$('cqSize').value;if(!validSize(n)){message('cqMsg','Enter a valid size (1–100).');return}cm=n;cq=Array(n).fill(null);cf=cr=-1;renderCQ();message('cqMsg','Circular queue size set to '+n+'.')}
+function renderCQ(){drawCells('cqView',cq,cf,cr);$('cqStats').textContent=`Front: ${cf} · Rear: ${cr} · Capacity: ${cm||'—'}`}
+function enCQ(){if(!cm){message('cqMsg','Set queue size first.');return}let v=$('cqVal').value.trim();if(!v){message('cqMsg','Enter a value.');return}if((cr+1)%cm===cf){message('cqMsg','Circular Queue Overflow!');return}if(cf===-1)cf=0;cr=(cr+1)%cm;cq[cr]=v;renderCQ();message('cqMsg',v+' enqueued at index '+cr+'.');$('cqVal').value=''}
+function deCQ(){if(cf===-1){message('cqMsg','Circular Queue Underflow!');return}let v=cq[cf];cq[cf]=null;if(cf===cr)cf=cr=-1;else cf=(cf+1)%cm;renderCQ();message('cqMsg',v+' dequeued.')}
+function resetCQ(){if(!cm)return;cq=Array(cm).fill(null);cf=cr=-1;renderCQ();message('cqMsg','Circular queue reset.')}
+
+// SINGLY LINKED LIST
+let sl=[],smax=0;
+function setS(){let n=+$('sSize').value;if(!validSize(n)){message('sMsg','Enter a valid maximum node count (1–100).');return}smax=n;sl=[];renderS();message('sMsg','Maximum node count set to '+n+'.')}
+function renderS(){let v=$('sView');v.innerHTML='';if(!sl.length)v.textContent='List is empty';sl.forEach((x,i)=>{let d=document.createElement('div');d.className='node';d.textContent=x;v.appendChild(d);let a=document.createElement('span');a.className='arrow';a.textContent='→';v.appendChild(a)});if(sl.length){let n=document.createElement('b');n.textContent='NULL';v.appendChild(n)}$('sStats').textContent=`Nodes: ${sl.length} / ${smax||'—'}`}
+function sInsert(begin){if(!smax){message('sMsg','Set maximum size first.');return}let v=$('sVal').value.trim();if(!v){message('sMsg','Enter a value.');return}if(sl.length>=smax){message('sMsg','Maximum node count reached.');return}begin?sl.unshift(v):sl.push(v);renderS();message('sMsg',v+' inserted at '+(begin?'beginning.':'end.'));$('sVal').value=''}
+function sDelete(begin){if(!sl.length){message('sMsg','List is empty.');return}let v=begin?sl.shift():sl.pop();renderS();message('sMsg',v+' deleted.')}
+function sSearch(){let v=$('sVal').value.trim(),i=sl.indexOf(v);message('sMsg',!v?'Enter a value to search.':i>=0?`${v} found at position ${i+1}.`:`${v} not found.`)}
+function resetS(){sl=[];renderS();message('sMsg','List reset.')}
+
+// CIRCULAR LINKED LIST
+let cl=[],cmax=0;
+function setC(){let n=+$('cSize').value;if(!validSize(n)){message('cMsg','Enter a valid maximum node count (1–100).');return}cmax=n;cl=[];renderC();message('cMsg','Maximum node count set to '+n+'.')}
+function renderC(){let v=$('cView');v.innerHTML='';if(!cl.length){v.textContent='List is empty';$('cReturn').textContent='';}else{cl.forEach((x,i)=>{let d=document.createElement('div');d.className='node';d.textContent=x;v.appendChild(d);let a=document.createElement('span');a.className='arrow';a.textContent='→';v.appendChild(a)});let h=document.createElement('b');h.textContent='HEAD';v.appendChild(h);$('cReturn').textContent='↶  TAIL points back to HEAD  ↶'}$('cStats').textContent=`Nodes: ${cl.length} / ${cmax||'—'} · Last node links to first node`}
+function cInsert(begin){if(!cmax){message('cMsg','Set maximum size first.');return}let v=$('cVal').value.trim();if(!v){message('cMsg','Enter a value.');return}if(cl.length>=cmax){message('cMsg','Maximum node count reached.');return}begin?cl.unshift(v):cl.push(v);renderC();message('cMsg',v+' inserted at '+(begin?'beginning.':'end.'));$('cVal').value=''}
+function cDelete(begin){if(!cl.length){message('cMsg','List is empty.');return}let v=begin?cl.shift():cl.pop();renderC();message('cMsg',v+' deleted.')}
+function cSearch(){let v=$('cVal').value.trim(),i=cl.indexOf(v);message('cMsg',!v?'Enter a value to search.':i>=0?`${v} found at position ${i+1}.`:`${v} not found.`)}
+function resetC(){cl=[];renderC();message('cMsg','Circular list reset.')}
+
+// TOWER OF HANOI
+let hMoves=[],hIndex=0,hDisks=0,hRods=[[],[],[]],hTimer=null;
+function makeMoves(n,from,to,aux){if(n===0)return;makeMoves(n-1,from,aux,to);hMoves.push({disk:n,from,to});makeMoves(n-1,aux,to,from)}
+function startHanoi(){pauseHanoi();let n=+$('hCount').value;if(!Number.isInteger(n)||n<1||n>8){message('hMsg','Enter a disk count from 1 to 8.');return}hDisks=n;hMoves=[];hIndex=0;hRods=[[],[],[]];for(let i=n;i>=1;i--)hRods[0].push(i);makeMoves(n,0,2,1);$('hTrace').textContent='Moves will appear here.';renderHanoi();message('hMsg',`Ready! ${hMoves.length} moves required.`)}
+function renderHanoi(){let view=$('hView');view.innerHTML='';let colors=['#9b7bff','#ed79c8','#63e6be','#ffb86b','#79c9ff','#ff7b91','#d2a8ff','#b7e36b'];hRods.forEach((rod,i)=>{let r=document.createElement('div');r.className='rod';rod.forEach(disk=>{let d=document.createElement('div');d.className='disk';d.style.width=(35+disk*18)+'px';d.style.background=colors[(disk-1)%colors.length];r.appendChild(d)});let label=document.createElement('label');label.textContent='Rod '+['A','B','C'][i];r.appendChild(label);view.appendChild(r)});$('hStats').textContent=`Disks: ${hDisks} · Moves: ${hIndex} / ${hMoves.length} · Minimum moves: ${hMoves.length}`}
+function nextHanoi(){if(!hDisks){message('hMsg','Enter disk count and press Start first.');return}if(hIndex>=hMoves.length){pauseHanoi();message('hMsg','Completed! All disks moved to Rod C.');return}let m=hMoves[hIndex],disk=hRods[m.from].pop();hRods[m.to].push(disk);hIndex++;renderHanoi();let line=`Move ${hIndex}: Disk ${m.disk} moves from Rod ${'ABC'[m.from]} to Rod ${'ABC'[m.to]}`;if(hIndex===1)$('hTrace').textContent='';$('hTrace').textContent+=line+'\n';$('hTrace').scrollTop=$('hTrace').scrollHeight;if(hIndex===hMoves.length){pauseHanoi();message('hMsg','Completed! All disks moved to Rod C.')}else message('hMsg',line+'.')}
+function playHanoi(){if(!hDisks){message('hMsg','Press Start first.');return}if(hIndex>=hMoves.length){message('hMsg','Already completed. Press Start to restart.');return}if(hTimer)return;hTimer=setInterval(nextHanoi,850)}
+function pauseHanoi(){if(hTimer){clearInterval(hTimer);hTimer=null}}
+
+// COMMON TREE HELPERS
+function newTreeNode(value){return {value,left:null,right:null}}
+function treeLevels(root){if(!root)return [];let levels=[],q=[root];while(q.length){let next=[],vals=[];q.forEach(n=>{if(n){vals.push(n.value);next.push(n.left,n.right)}else{vals.push(null);next.push(null,null)}});levels.push(vals);if(!next.some(Boolean))break;q=next;if(levels.length>7)break}return levels}
+function drawTree(id,root){
+  const box=$(id); box.innerHTML='';
+  if(!root){box.textContent='Tree is empty.';return}
+  const nodes=[];
+  const q=[{node:root,depth:0,index:0}];
+  let maxDepth=0;
+  while(q.length){
+    const item=q.shift();
+    if(!item.node) continue;
+    nodes.push(item); maxDepth=Math.max(maxDepth,item.depth);
+    if(item.depth<6){
+      q.push({node:item.node.left,depth:item.depth+1,index:item.index*2});
+      q.push({node:item.node.right,depth:item.depth+1,index:item.index*2+1});
+    }
+  }
+  const width=Math.max(720,box.clientWidth-36), rowH=105, height=(maxDepth+1)*rowH+30;
+  const canvas=document.createElement('div');
+  canvas.className='tree-canvas';
+  canvas.style.cssText=`position:relative;width:${width}px;height:${height}px;flex:none;margin:auto;`;
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('width',width);svg.setAttribute('height',height);
+  svg.style.cssText='position:absolute;inset:0;overflow:visible;pointer-events:none';
+  const pos=new Map();
+  nodes.forEach(item=>{
+    const x=(item.index+0.5)/Math.pow(2,item.depth)*width;
+    const y=35+item.depth*rowH;
+    pos.set(item.node,{x,y});
+  });
+  nodes.forEach(item=>{
+    const a=pos.get(item.node);
+    [item.node.left,item.node.right].forEach(child=>{
+      if(child&&pos.has(child)){
+        const b=pos.get(child);
+        const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+        line.setAttribute('x1',a.x);line.setAttribute('y1',a.y+21);
+        line.setAttribute('x2',b.x);line.setAttribute('y2',b.y-21);
+        line.setAttribute('stroke','#c4a9ff');line.setAttribute('stroke-width','3');
+        line.setAttribute('stroke-linecap','round');
+        svg.appendChild(line);
+      }
+    });
+  });
+  canvas.appendChild(svg);
+  nodes.forEach(item=>{
+    const point=pos.get(item.node),el=document.createElement('div');
+    el.className='tree-node';
+    el.textContent=item.node.value;
+    el.style.cssText=`position:absolute;left:${point.x}px;top:${point.y}px;transform:translate(-50%,-50%);z-index:1;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:bold;color:white;background:linear-gradient(135deg,#8c6bff,#c17be9);border:2px solid #e0d3ff;box-shadow:0 4px 12px #0005;`;
+    canvas.appendChild(el);
+  });
+  box.style.overflowX='auto';
+  box.appendChild(canvas);
+}
+function treeOrder(root,kind,out=[]){if(!root)return out;if(kind==='pre')out.push(root.value);treeOrder(root.left,kind,out);if(kind==='in')out.push(root.value);treeOrder(root.right,kind,out);if(kind==='post')out.push(root.value);return out}
+function parseLevelTree(text){let vals=text.split(',').map(x=>x.trim());if(!vals.length||!vals[0]||vals[0]==='#')return null;let root=newTreeNode(vals[0]),q=[root],i=1;while(q.length&&i<vals.length){let n=q.shift(),left=vals[i++];if(left&&left!=='#'){n.left=newTreeNode(left);q.push(n.left)}if(i<vals.length){let right=vals[i++];if(right&&right!=='#'){n.right=newTreeNode(right);q.push(n.right)}}}return root}
+
+// SPARSE MATRIX
+let sparseData=[];
+function makeSparseGrid(){let r=+$('spRows').value,c=+$('spCols').value;if(!validSize(r)||!validSize(c)||r>10||c>10){message('spMsg','Enter rows and columns from 1 to 10.');return}let e=$('spEntry');e.innerHTML='';for(let i=0;i<r;i++)for(let j=0;j<c;j++){let input=document.createElement('input');input.className='field';input.type='number';input.value='0';input.id=`sp_${i}_${j}`;input.style.width='65px';input.title=`Row ${i}, Column ${j}`;e.appendChild(input)}$('spMatrix').textContent='Fill in the matrix values above.';$('spTriplet').textContent='Triplet values will appear here.';message('spMsg',`Created a ${r} × ${c} matrix.`)}
+function convertSparse(){let r=+$('spRows').value,c=+$('spCols').value;if(!validSize(r)||!validSize(c)||r>10||c>10||!$('sp_0_0')){message('spMsg','Create the matrix first.');return}let trip=[[r,c,0]],matrix=[];for(let i=0;i<r;i++){let row=[];for(let j=0;j<c;j++){let v=Number($(`sp_${i}_${j}`).value||0);row.push(v);if(v!==0)trip.push([i,j,v])}matrix.push(row)}trip[0][2]=trip.length-1;sparseData=trip;let m=$('spMatrix');m.innerHTML='';matrix.forEach(row=>row.forEach(v=>{let d=document.createElement('div');d.className='cell';d.textContent=v;m.appendChild(d)}));let t=$('spTriplet');t.innerHTML='';trip.forEach((row,i)=>{let d=document.createElement('div');d.className='cell';d.textContent=`${row[0]} | ${row[1]} | ${row[2]}`;if(i===0)d.style.borderColor='var(--green)';t.appendChild(d)});message('spMsg',`Converted successfully. Non-zero elements: ${trip[0][2]}.`)}
+function clearSparse(){$('spEntry').innerHTML='';$('spMatrix').textContent='Enter rows and columns to begin.';$('spTriplet').textContent='Triplet values will appear here.';message('spMsg','Matrix cleared.')}
+
+// BINARY TREE AND TREE TRAVERSALS
+let binaryRoot=null,traversalRoot=null;
+function buildBinaryTree(){let s=$('btInput').value.trim();if(!s){message('btMsg','Enter level-order values.');return}binaryRoot=parseLevelTree(s);drawTree('btView',binaryRoot);message('btMsg','Binary tree created. Use Tree Traversals to explore visiting order.')}
+function clearBinaryTree(){binaryRoot=null;drawTree('btView',null);message('btMsg','Binary tree cleared.')}
+function buildTraversalTree(){let s=$('travInput').value.trim();if(!s){message('travMsg','Enter level-order values.');return}traversalRoot=parseLevelTree(s);drawTree('travView',traversalRoot);$('travOutput').textContent='Choose a traversal method.';message('travMsg','Tree created successfully.')}
+function runTraversal(kind){if(!traversalRoot){message('travMsg','Build the tree first.');return}let result=[];if(kind==='level'){let q=[traversalRoot];while(q.length){let n=q.shift();result.push(n.value);if(n.left)q.push(n.left);if(n.right)q.push(n.right)}}else treeOrder(traversalRoot,kind,result);$('travOutput').textContent=kind.toUpperCase()+' order: '+result.join(' → ');message('travMsg','Traversal completed.')}
+
+// BINARY SEARCH TREE
+let bstRoot=null;
+function bstAdd(root,v){if(!root)return newTreeNode(v);if(v<root.value)root.left=bstAdd(root.left,v);else if(v>root.value)root.right=bstAdd(root.right,v);return root}
+function bstRemove(root,v){if(!root)return null;if(v<root.value)root.left=bstRemove(root.left,v);else if(v>root.value)root.right=bstRemove(root.right,v);else{if(!root.left)return root.right;if(!root.right)return root.left;let s=root.right;while(s.left)s=s.left;root.value=s.value;root.right=bstRemove(root.right,s.value)}return root}
+function bstInsert(){let v=Number($('bstVal').value);if($('bstVal').value.trim()===''||!Number.isFinite(v)){message('bstMsg','Enter a valid number.');return}if(treeOrder(bstRoot,'in').includes(v)){message('bstMsg','Duplicate values are not inserted.');return}bstRoot=bstAdd(bstRoot,v);drawTree('bstView',bstRoot);message('bstMsg',v+' inserted into BST.');$('bstVal').value=''}
+function bstDelete(){let v=Number($('bstVal').value);if($('bstVal').value.trim()===''){message('bstMsg','Enter a value to delete.');return}if(!treeOrder(bstRoot,'in').includes(v)){message('bstMsg',v+' not found.');return}bstRoot=bstRemove(bstRoot,v);drawTree('bstView',bstRoot);message('bstMsg',v+' deleted.')}
+function bstSearch(){let v=Number($('bstVal').value);if($('bstVal').value.trim()===''){message('bstMsg','Enter a value to search.');return}let n=bstRoot;while(n&&n.value!==v)n=v<n.value?n.left:n.right;message('bstMsg',n?'Found '+v+' in the BST.':v+' not found in the BST.')}
+function clearBST(){bstRoot=null;drawTree('bstView',null);$('bstTrace').textContent='Traversal output appears here.';message('bstMsg','BST cleared.')}
+function showBSTOrder(k){if(!bstRoot){message('bstMsg','Insert values first.');return}$('bstTrace').textContent=k.toUpperCase()+' order: '+treeOrder(bstRoot,k).join(' → ')}
+
+// AVL TREE WITH ROTATIONS
+let avlRoot=null;
+function avlHeight(n){return n?1+Math.max(avlHeight(n.left),avlHeight(n.right)):0}
+function avlBalance(n){return n?avlHeight(n.left)-avlHeight(n.right):0}
+// Draw every AVL node with its current balance factor.
+function drawAVLTree(root){
+  const box=$('avlView'); box.innerHTML='';
+  if(!root){box.textContent='AVL tree is empty.';return}
+  const nodes=[],q=[{node:root,depth:0,index:0}];let maxDepth=0;
+  while(q.length){
+    const item=q.shift();if(!item.node)continue;
+    nodes.push(item);maxDepth=Math.max(maxDepth,item.depth);
+    if(item.depth<6){
+      q.push({node:item.node.left,depth:item.depth+1,index:item.index*2});
+      q.push({node:item.node.right,depth:item.depth+1,index:item.index*2+1});
+    }
+  }
+  const width=Math.max(720,box.clientWidth-36),rowH=112,height=(maxDepth+1)*rowH+30;
+  const canvas=document.createElement('div');
+  canvas.style.cssText=`position:relative;width:${width}px;height:${height}px;flex:none;margin:auto;`;
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('width',width);svg.setAttribute('height',height);
+  svg.style.cssText='position:absolute;inset:0;overflow:visible;pointer-events:none';
+  const pos=new Map();
+  nodes.forEach(item=>pos.set(item.node,{x:(item.index+0.5)/Math.pow(2,item.depth)*width,y:35+item.depth*rowH}));
+  nodes.forEach(item=>{
+    const a=pos.get(item.node);
+    [item.node.left,item.node.right].forEach(child=>{
+      if(child&&pos.has(child)){
+        const b=pos.get(child),line=document.createElementNS('http://www.w3.org/2000/svg','line');
+        line.setAttribute('x1',a.x);line.setAttribute('y1',a.y+29);
+        line.setAttribute('x2',b.x);line.setAttribute('y2',b.y-29);
+        line.setAttribute('stroke','#c4a9ff');line.setAttribute('stroke-width','3');
+        line.setAttribute('stroke-linecap','round');svg.appendChild(line);
+      }
+    });
+  });
+  canvas.appendChild(svg);
+  nodes.forEach(item=>{
+    const point=pos.get(item.node),bf=avlBalance(item.node),el=document.createElement('div');
+    el.className='avl-node';
+    el.style.cssText=`position:absolute;left:${point.x}px;top:${point.y}px;transform:translate(-50%,-50%);z-index:1;`;
+    el.innerHTML=`<strong>${item.node.value}</strong><small>BF: ${bf>0?'+'+bf:bf}</small>`;
+    el.title=`Value: ${item.node.value}; Balance factor: ${bf}`;
+    canvas.appendChild(el);
+  });
+  box.style.overflowX='auto';box.appendChild(canvas);
+}
+function avlNodeCount(n){return n?1+avlNodeCount(n.left)+avlNodeCount(n.right):0}
+function rotateRight(y){let x=y.left,t=x.right;x.right=y;y.left=t;return x}
+function rotateLeft(x){let y=x.right,t=y.left;y.left=x;x.right=t;return y}
+function avlAdd(node,v){if(!node)return newTreeNode(v);if(v<node.value)node.left=avlAdd(node.left,v);else if(v>node.value)node.right=avlAdd(node.right,v);else return node;let b=avlBalance(node);if(b>1&&v<node.left.value)return rotateRight(node);if(b< -1&&v>node.right.value)return rotateLeft(node);if(b>1&&v>node.left.value){node.left=rotateLeft(node.left);return rotateRight(node)}if(b< -1&&v<node.right.value){node.right=rotateRight(node.right);return rotateLeft(node)}return node}
+function avlInsert(){let v=Number($('avlVal').value);if($('avlVal').value.trim()===''||!Number.isFinite(v)){message('avlMsg','Enter a valid number.');return}if(treeOrder(avlRoot,'in').includes(v)){message('avlMsg','Duplicate values are not inserted.');return}avlRoot=avlAdd(avlRoot,v);drawAVLTree(avlRoot);$('avlStats').textContent=`Nodes: ${avlNodeCount(avlRoot)} · Tree height: ${avlHeight(avlRoot)} · Root BF: ${avlBalance(avlRoot)} · All nodes balanced`;message('avlMsg',v+' inserted. Balance factors updated for every node; rotations applied if needed.');$('avlVal').value=''}
+function clearAVL(){avlRoot=null;drawAVLTree(null);$('avlStats').textContent='BF = height(left subtree) − height(right subtree)';$('avlTrace').textContent='Traversal output appears here.';message('avlMsg','AVL tree cleared.')}
+function showAVLOrder(k){if(!avlRoot){message('avlMsg','Insert values first.');return}$('avlTrace').textContent=k.toUpperCase()+' order: '+treeOrder(avlRoot,k).join(' → ')}
+
+</script>
+</body>
+</html>
